@@ -24,8 +24,7 @@ namespace VetKlinik.Models
         [Display(Name = "Ücret (₺)")]
         public decimal Ucret { get; set; }
 
-        public string CalismaSaatleri { get; set; } = "";
-        public List<Hizmetler> Hizmetlerimiz { get; set; } = new();
-
+        public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
+        public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
     }
 }
