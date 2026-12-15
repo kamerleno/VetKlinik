@@ -29,3 +29,58 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* ===== 1) TEMA RENKLERİ (tek yerden yönetim) ===== */
+:root {
+    --vet-ana: #2a9d8f; /* turkuaz */
+    --vet-koyu: #264653; /* lacivert-yeşil */
+    --vet-vurgu: #f4a261; /* şeftali */
+    --vet-arka: #fdfaf6; /* krem */
+}
+
+/* ===== 2) GENEL SAYFA ===== */
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--vet-arka);
+    background-image: url('../images/pati-desen.svg'); /* css klasöründen bir üst klasöre çık, images'a gir */
+}
+
+/* ===== 3) MENÜ ===== */
+.vet-navbar {
+    background: linear-gradient(90deg, var(--vet-koyu), var(--vet-ana)); /* soldan sağa renk geçişi */
+}
+
+/* ===== 4) VURGU BUTONU ===== */
+.btn-vurgu {
+    background-color: var(--vet-vurgu);
+    color: white;
+    border-radius: 50px; /* hap şeklinde buton */
+    font-weight: 700;
+}
+
+    .btn-vurgu:hover { /* fare üstüne gelince */
+        background-color: #e76f51;
+        color: white;
+    }
+
+/* ===== 5) KARŞILAMA (HERO) BÖLÜMÜ ===== */
+.vet-hero {
+    background: linear-gradient(135deg, var(--vet-ana), var(--vet-koyu));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== 6) HAREKETLİ KARTLAR ===== */
+.vet-kart {
+    border: none;
+    border-radius: 20px;
+    transition: transform 0.3s, box-shadow 0.3s; /* değişim 0.3 saniyede yumuşakça olsun */
+}
+
+    .vet-kart:hover {
+        transform: translateY(-8px); /* 8 piksel yukarı kalk */
+        box-shadow: 0 12px 25px rgba(42, 157, 143, 0.25);
+    }
+
+    .vet-kart .bi {
+        font-size: 2.5rem;
+        color: var(--vet-ana);
+    }
