@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetKlinik.Models
 {
@@ -6,16 +7,39 @@ namespace VetKlinik.Models
     {
         public int Id { get; set; }
 
-        [Display(Name = "Randevu Tarihi")]
-        public DateTime RandevuTarihi { get; set; }
+        [Display(Name = "Tarih / Saat")]
+        public DateTime Baslangic { get; set; }
 
-        [Display(Name = "Randevu Saati")]
-        public TimeOnly RandevuSaati { get; set; }
+        [Display(Name = "Süre (dk)")]
+        public int SureDakika { get; set; }
 
-        [Display(Name = "Randevu Durumu")]
-        public RandevuDurumu Durumu { get; set; }
+        [Column(TypeName = "decimal(10,2)")]
+        [Display(Name = "Ücret (₺)")]
+        public decimal Ucret { get; set; }
 
+        [Display(Name = "Durum")]
+        public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
+
+        [StringLength(2000)]
+        [Display(Name = "Muayene Notu")]
+        public string? MuayeneNotu { get; set; }
+
+        [Display(Name = "Oluşturulma")]
+        public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
+
+        [Display(Name = "Evcil Hayvan")]
+        public int EvcilHayvanId { get; set; }
+        public EvcilHayvan? EvcilHayvan { get; set; }
+
+        [Display(Name = "Veteriner")]
+        public int VeterinerId { get; set; }
+        public Veteriner? Veteriner { get; set; }
+
+        [Display(Name = "Hizmet")]
         public int HizmetId { get; set; }
-        public Hizmetler Hizmet { get; set; } = null!;
+        public Hizmet? Hizmet { get; set; }
+
+        [NotMapped]
+        public DateTime Bitis => Baslangic.AddMinutes(SureDakika);
     }
 }
