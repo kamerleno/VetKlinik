@@ -6,7 +6,7 @@ namespace VetKlinik.Data
 {
     public static class SeedData
     {
-        public const string AdminOgrenciNo = "B221210000";
+        public const string AdminOgrenciNo = "B241210093";
 
         public static async Task InitializeAsync(IServiceProvider services)
         {
