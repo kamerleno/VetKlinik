@@ -196,21 +196,21 @@ erDiagram
 
 | İşlem | Admin | Veteriner | Üye |
 |-------|:-----:|:---------:|:---:|
-| Hizmet CRUD | ✅ | — | Listeleme |
-| Veteriner CRUD | ✅ | — | — |
-| Uzmanlık Alanı CRUD | ✅ | — | — |
-| Klinik saatlerini düzenleme | ✅ | Görüntüleme | Görüntüleme |
-| Tüm hayvanları görme | ✅ | Yalnızca detay sayfası | Sadece kendisininkiler |
-| Aşı ekleme / düzenleme | ✅ | ✅ | — |
-| Tüm randevuları görme | ✅ | Kendi randevuları | Kendi randevuları |
-| Randevu onaylama / reddetme | ✅ | ✅ (kendi) | — |
-| Randevu düzenleme (Bekliyor / Onaylandı) | ✅ | — | ✅ (kendi) |
-| Randevu silme | ✅ | — | ✅ (kendi; onaylanan ve tamamlananlar hariç) |
-| Randevu iptali (Bekliyor / Onaylandı) | — | — | ✅ (kendi) |
-| Muayene notu girme (tamamlanan randevu) | ✅ | ✅ (kendi) | — |
-| Admin paneli | ✅ | — | — |
-| Ciro raporu (API) | ✅ | — | — |
-| MCP araçları | ✅ | ✅ | ✅ |
+| Hizmet CRUD | ++ | — | Listeleme |
+| Veteriner CRUD | + | — | — |
+| Uzmanlık Alanı CRUD | + | — | — |
+| Klinik saatlerini düzenleme | + | Görüntüleme | Görüntüleme |
+| Tüm hayvanları görme | + | Yalnızca detay sayfası | Sadece kendisininkiler |
+| Aşı ekleme / düzenleme | + | + | — |
+| Tüm randevuları görme | + | Kendi randevuları | Kendi randevuları |
+| Randevu onaylama / reddetme | + | + (kendi) | — |
+| Randevu düzenleme (Bekliyor / Onaylandı) | + | — |  +(kendi) |
+| Randevu silme | + | — | +(kendi; onaylanan ve tamamlananlar hariç) |
+| Randevu iptali (Bekliyor / Onaylandı) | — | — | + (kendi) |
+| Muayene notu girme (tamamlanan randevu) | + | + (kendi) | — |
+| Admin paneli | + | — | — |
+| Ciro raporu (API) | + | — | — |
+| MCP araçları | + | + | + |
 
 ---
 
@@ -227,9 +227,9 @@ Mevcut randevu:   [b2, e2)
 
 | Durum | b1 < e2 | b2 < e1 | Çakışır mı? |
 |-------|:-------:|:-------:|:-----------:|
-| Yeni bitmeden mevcut başlar | ✅ | ✅ | **Evet** |
-| Yeni mevcut bittikten sonra başlar | ❌ | ✅ | **Hayır** |
-| Yeni mevcut başlamadan biter | ✅ | ❌ | **Hayır** |
+| Yeni bitmeden mevcut başlar | + | + | **Evet** |
+| Yeni mevcut bittikten sonra başlar | hayır | + | **Hayır** |
+| Yeni mevcut başlamadan biter | + | hayır | **Hayır** |
 
 Kod olarak (`Services/RandevuService.cs`):
 
