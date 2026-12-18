@@ -1,0 +1,28 @@
+@model VetKlinik.Models.ViewModels.RandevuFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="HizmetId" class="form-label"></label>
+    <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
+        <option value="">-- Hizmet Seçin --</option>
+    </select>
+    <span asp-validation-for="HizmetId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Tarih" class="form-label"></label>
+    <input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    <span asp-validation-for="Tarih" class="text-danger small"></span>
+</div>
+
+<div class="mb-3 d-none" id="saatlerBolumu">
+    <label class="form-label fw-semibold">Uygun Saatler</label>
+    <div id="saatlerYukleniyor" class="text-muted small d-none">Yükleniyor...</div>
+    <div id="saatlerListesi" class="d-flex flex-wrap gap-2 mt-2"></div>
+    <div id="saatlerBos" class="text-warning small d-none">Seçilen tarihte uygun saat bulunamadı.</div>
+</div>
+
+<input type="hidden" asp-for="VeterinerId" />
+<input type="hidden" asp-for="Baslangic" asp-format="{0:yyyy-MM-ddTHH:mm:ss}" />
+<span asp-validation-for="Baslangic" class="text-danger small"></span>

@@ -16,7 +16,7 @@
     <title>@ViewData["Title"] - VetKlinik</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https:
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
@@ -98,6 +98,7 @@
                                         <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                         <li><a class="dropdown-item" asp-controller="UzmanlikAlani" asp-action="Index">Uzmanlık Alanları</a></li>
                                         <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                        <li><a class="dropdown-item" asp-controller="KlinikSaati" asp-action="Index">Klinik Saatleri</a></li>
                                     </ul>
                                 </li>
                             }
@@ -141,6 +142,8 @@
                 <a asp-controller="Home" asp-action="Privacy" class="text-muted">Gizlilik</a>
                 &nbsp;|&nbsp;
                 <a asp-controller="Veteriner" asp-action="Index" class="text-muted">Veterinerlerimiz</a>
+                &nbsp;|&nbsp;
+                <a asp-controller="KlinikSaati" asp-action="Index" class="text-muted">Çalışma Saatleri</a>
             </p>
         </div>
     </footer>

@@ -152,7 +152,15 @@ erDiagram
         string KullaniciId FK
         string TokenHash
         datetime OlusturmaTarihi
+        datetime SonKullanmaTarihi
         string Etiket
+    }
+    KlinikSaati {
+        int Id PK
+        int Gun
+        bool Kapali
+        string Acilis
+        string Kapanis
     }
 
     ApplicationUser ||--o{ EvcilHayvan : "sahip olur"
@@ -176,6 +184,7 @@ erDiagram
 | `UzmanlikAlanlari` | Veterinerlerin uzmanlık alanları (N-N ilişki) |
 | `Hizmetler` | Klinikte sunulan hizmetler; süre ve ücret bilgisi |
 | `MusaitlikSaatleri` | Veteriner × gün bazlı çalışma saatleri |
+| `KlinikSaatleri` | Kliniğin gün bazlı açılış ve kapanış saatleri; kapalı gün bilgisi |
 | `EvcilHayvanlar` | Üyeye ait evcil hayvan kayıtları; fotoğraf yolu |
 | `AsiKayitlari` | Aşı geçmişi; sonraki doz tarihi takibi |
 | `Randevular` | Durum: Bekliyor / Onaylandi / Reddedildi / Tamamlandi / IptalEdildi |
@@ -190,12 +199,15 @@ erDiagram
 | Hizmet CRUD | ✅ | — | Listeleme |
 | Veteriner CRUD | ✅ | — | — |
 | Uzmanlık Alanı CRUD | ✅ | — | — |
-| Tüm hayvanları görme | ✅ | ✅ | Sadece kendisininkiler |
+| Klinik saatlerini düzenleme | ✅ | Görüntüleme | Görüntüleme |
+| Tüm hayvanları görme | ✅ | Yalnızca detay sayfası | Sadece kendisininkiler |
 | Aşı ekleme / düzenleme | ✅ | ✅ | — |
 | Tüm randevuları görme | ✅ | Kendi randevuları | Kendi randevuları |
 | Randevu onaylama / reddetme | ✅ | ✅ (kendi) | — |
-| Randevu iptali | ✅ | — | ✅ (Bekliyor olanlar) |
-| Muayene notu girme | ✅ | ✅ (kendi) | — |
+| Randevu düzenleme (Bekliyor / Onaylandı) | ✅ | — | ✅ (kendi) |
+| Randevu silme | ✅ | — | ✅ (kendi; onaylanan ve tamamlananlar hariç) |
+| Randevu iptali (Bekliyor / Onaylandı) | — | — | ✅ (kendi) |
+| Muayene notu girme (tamamlanan randevu) | ✅ | ✅ (kendi) | — |
 | Admin paneli | ✅ | — | — |
 | Ciro raporu (API) | ✅ | — | — |
 | MCP araçları | ✅ | ✅ | ✅ |
@@ -308,7 +320,7 @@ Cookie: .AspNetCore.Identity.Application=<cookie>
 
 ```json
 {
-  "hata": "Mehmet Yılmaz 10:00–10:30 arasında başka bir randevusu var."
+  "hata": "Seçilen saat 10:00–10:30 arasındaki randevuyla çakışıyor."
 }
 ```
 
@@ -350,10 +362,10 @@ Uygulama, **Model Context Protocol (MCP)** desteğiyle yapay zekâ asistanların
 
 | Araç | Parametreler | Yetki | Açıklama |
 |------|-------------|-------|----------|
-| `hizmetleri_listele` | — | Herkese açık | Klinikte sunulan hizmetleri, sürelerini ve ücretlerini listeler |
-| `uygun_saatler` | `hizmetId`, `tarih` | Herkese açık | Belirtilen tarihte belirtilen hizmet için müsait veteriner ve saatler |
-| `asi_takvimi` | `hayvanAdi` | Giriş gerekli | Kullanıcının belirtilen adlı hayvanının aşı takvimi |
-| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarihSaat` | Giriş gerekli | Çakışma kontrolüyle randevu oluşturur; hata varsa nedenini açıklar |
+| `hizmetleri_listele` | — | Token gerekli | Klinikte sunulan hizmetleri, sürelerini ve ücretlerini listeler |
+| `uygun_saatler` | `hizmetId`, `tarih` | Token gerekli | Belirtilen tarihte belirtilen hizmet için müsait veteriner ve saatler |
+| `asi_takvimi` | `hayvanAdi` | Token gerekli | Kullanıcının belirtilen adlı hayvanının aşı takvimi |
+| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarihSaat` | Token gerekli | Çakışma kontrolüyle randevu oluşturur; hata varsa nedenini açıklar |
 
 ### MCP Inspector ile Test (Adım Adım)
 
@@ -387,6 +399,8 @@ npx @modelcontextprotocol/inspector
 
 Oluşturulan ham token **asla veritabanına yazılmaz** — yalnızca SHA-256 hash'i saklanır. Ham token yalnızca oluşturulduğu anda bir kez gösterilir. Benzer yaklaşım: GitHub Personal Access Tokens, npm auth tokens.
 
+`/mcp` adresine gelen her istekte geçerli bir Bearer token zorunludur; token yoksa, hatalıysa veya süresi dolmuşsa istek araçlara ulaşmadan `401 Unauthorized` döner. Tokenlar varsayılan olarak 30 gün geçerlidir (`ApiToken.SonKullanmaTarihi`).
+
 ---
 
 ## 10. Proje Yapısı
@@ -414,6 +428,8 @@ VetKlinik/
 ├── Services/
 │   ├── IRandevuService.cs
 │   ├── RandevuService.cs          # Çakışma algoritması burada
+│   ├── IHizmetService.cs
+│   ├── HizmetService.cs
 │   ├── IAsiService.cs
 │   └── AsiService.cs
 ├── Views/

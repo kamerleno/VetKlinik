@@ -1,0 +1,38 @@
+@model List<VetKlinik.Models.KlinikSaati>
+@{
+    ViewData["Title"] = "Klinik Çalışma Saatleri";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Klinik Çalışma Saatleri</h2>
+        <table class="table table-hover shadow-sm">
+            <thead class="table-light">
+                <tr><th>Gün</th><th>Açılış</th><th>Kapanış</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@KlinikSaati.GunAdi(s.Gun)</td>
+                        @if (s.Kapali)
+                        {
+                            <td colspan="2"><span class="badge bg-secondary">Kapalı</span></td>
+                        }
+                        else
+                        {
+                            <td>@s.Acilis.ToString("HH:mm")</td>
+                            <td>@s.Kapanis.ToString("HH:mm")</td>
+                        }
+                        <td class="text-end">
+                            @if (User.IsInRole(Roller.Admin))
+                            {
+                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

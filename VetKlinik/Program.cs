@@ -32,6 +32,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 builder.Services.AddScoped<IAsiService, AsiService>();
+builder.Services.AddScoped<IHizmetService, HizmetService>();
 
 builder.Services.AddHttpContextAccessor();
 

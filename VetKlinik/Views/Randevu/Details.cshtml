@@ -96,12 +96,12 @@
         <div class="card shadow-sm">
             <div class="card-header fw-bold">Muayene Notu</div>
             <div class="card-body">
-                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                @if ((User.IsInRole("Admin") || User.IsInRole("Veteriner")) && Model.Durum == RandevuDurumu.Tamamlandi)
                 {
                     <form asp-action="MuayeneNotuEkle" asp-route-id="@Model.Id" method="post">
                         @Html.AntiForgeryToken()
                         <div class="mb-3">
-                            <textarea name="muayeneNotu" class="form-control" rows="5"
+                            <textarea name="muayeneNotu" class="form-control" rows="5" maxlength="2000"
                                       placeholder="Muayene bulgularını, tedaviyi ve önerileri yazın...">@Model.MuayeneNotu</textarea>
                         </div>
                         <button type="submit" class="btn btn-primary btn-sm">Notu Kaydet</button>
@@ -115,7 +115,7 @@
                     }
                     else
                     {
-                        <p class="text-muted mb-0">Henüz muayene notu girilmemiş.</p>
+                        <p class="text-muted mb-0">Henüz muayene notu girilmemiş. Not, randevu tamamlandıktan sonra girilir.</p>
                     }
                 }
             </div>

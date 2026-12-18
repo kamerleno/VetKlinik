@@ -45,7 +45,15 @@ namespace VetKlinik.Controllers.Api
             if (!sonuc.Basarili)
                 return BadRequest(new { hata = sonuc.Mesaj });
 
-            return CreatedAtAction(nameof(Create), new { mesaj = sonuc.Mesaj });
+            var randevu = sonuc.Randevu!;
+            return StatusCode(StatusCodes.Status201Created, new RandevuDto
+            {
+                Id         = randevu.Id,
+                Baslangic  = randevu.Baslangic,
+                SureDakika = randevu.SureDakika,
+                Ucret      = randevu.Ucret,
+                Durum      = randevu.Durum.ToString()
+            });
         }
     }
 }

@@ -1,0 +1,30 @@
+@model VetKlinik.Models.ViewModels.RandevuFormViewModel
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+    ViewData["PageBg"] = "/uploads/arkaplan/arkaplan3.jpg";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Randevu Düzenle</h2>
+
+        <div class="alert alert-info">
+            Evcil hayvan: <strong>@ViewBag.HayvanAdi</strong>.
+            Kaydedilen randevu yeniden veteriner onayına gönderilir.
+        </div>
+
+        <form id="randevuForm" class="card card-body shadow-sm" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="EvcilHayvanId" />
+
+            <partial name="_RandevuForm" />
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_RandevuFormScripts" /> }

@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218011453_VeterinerFotograf";
+    public override string LastMigrationId => "20261218144730_KlinikSaatleri";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -212,6 +212,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("OlusturmaTarihi")
                     .HasColumnType("datetime2");
 
+                b.Property<DateTime?>("SonKullanmaTarihi")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("TokenHash")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -389,6 +392,34 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Hizmetler");
+            });
+
+        modelBuilder.Entity("VetKlinik.Models.KlinikSaati", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<TimeOnly>("Acilis")
+                    .HasColumnType("time");
+
+                b.Property<int>("Gun")
+                    .HasColumnType("int");
+
+                b.Property<bool>("Kapali")
+                    .HasColumnType("bit");
+
+                b.Property<TimeOnly>("Kapanis")
+                    .HasColumnType("time");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Gun")
+                    .IsUnique();
+
+                b.ToTable("KlinikSaatleri");
             });
 
         modelBuilder.Entity("VetKlinik.Models.MusaitlikSaati", b =>

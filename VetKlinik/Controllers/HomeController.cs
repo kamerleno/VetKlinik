@@ -1,23 +1,24 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
+
+//vet klinik ana kontrol sayfası 
 
 namespace VetKlinik.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IHizmetService _hizmetService;
 
-        public HomeController(ApplicationDbContext context)
+        public HomeController(IHizmetService hizmetService)
         {
-            _context = context;
+            _hizmetService = hizmetService;
         }
 
         public async Task<IActionResult> Index()
         {
-            var hizmetler = await _context.Hizmetler.ToListAsync();
+            var hizmetler = await _hizmetService.ListeleAsync();
             return View(hizmetler);
         }
 

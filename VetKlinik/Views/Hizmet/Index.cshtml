@@ -69,6 +69,7 @@ else
                             @if (User.IsInRole("Admin"))
                             {
                                 <div class="d-flex gap-2 mt-2">
+                                    <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-light">Detay</a>
                                     <a asp-action="Edit"   asp-route-id="@h.Id" class="btn btn-sm btn-outline-light">Düzenle</a>
                                     <a asp-action="Delete" asp-route-id="@h.Id"
                                        class="btn btn-sm" style="color:#ff6b6b;border-color:#ff6b6b;">Sil</a>

@@ -5,7 +5,7 @@ namespace VetKlinik.Services
 {
     public interface IRandevuService
     {
-        Task<List<UygunSaatViewModel>> UygunSaatleriGetir(int hizmetId, DateOnly tarih);
+        Task<List<UygunSaatViewModel>> UygunSaatleriGetir(int hizmetId, DateOnly tarih, int? haricRandevuId = null);
 
         Task<IslemSonucu> RandevuOlustur(
             int      evcilHayvanId,
@@ -14,6 +14,15 @@ namespace VetKlinik.Services
             DateTime baslangic,
             string   sahipId);
 
+        Task<IslemSonucu> RandevuGuncelle(
+            int      randevuId,
+            int      veterinerId,
+            int      hizmetId,
+            DateTime baslangic,
+            string   kullaniciId,
+            bool     isAdmin);
+
+        Task<IslemSonucu> Sil(int randevuId, string kullaniciId, bool isAdmin);
         Task<IslemSonucu> Onayla(int randevuId, string kullaniciId, bool isAdmin);
         Task<IslemSonucu> Reddet(int randevuId, string kullaniciId, bool isAdmin);
         Task<IslemSonucu> Tamamla(int randevuId, string kullaniciId, bool isAdmin);

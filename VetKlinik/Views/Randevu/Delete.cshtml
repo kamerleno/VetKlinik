@@ -1,0 +1,27 @@
+@model VetKlinik.Models.Randevu
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4 text-danger">Randevu Kaydını Sil</h2>
+
+        <div class="card border-danger mb-3">
+            <div class="card-body">
+                <p>Şu randevu <strong>kalıcı olarak silinecektir:</strong></p>
+                <dl class="row mb-0">
+                    <dt class="col-4">Tarih / Saat</dt> <dd class="col-8">@Model.Baslangic.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-4">Evcil Hayvan</dt> <dd class="col-8">@Model.EvcilHayvan?.Ad</dd>
+                    <dt class="col-4">Hizmet</dt>       <dd class="col-8">@Model.Hizmet?.Ad</dd>
+                    <dt class="col-4">Veteriner</dt>    <dd class="col-8">@Model.Veteriner?.AdSoyad</dd>
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

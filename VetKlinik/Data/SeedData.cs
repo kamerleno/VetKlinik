@@ -58,6 +58,22 @@ namespace VetKlinik.Data
                 await context.SaveChangesAsync();
             }
 
+            if (!context.KlinikSaatleri.Any())
+            {
+                foreach (var gun in Enum.GetValues<DayOfWeek>())
+                {
+                    var cumartesi = gun == DayOfWeek.Saturday;
+                    context.KlinikSaatleri.Add(new KlinikSaati
+                    {
+                        Gun     = gun,
+                        Kapali  = gun == DayOfWeek.Sunday,
+                        Acilis  = cumartesi ? new TimeOnly(10, 0) : new TimeOnly(9, 0),
+                        Kapanis = cumartesi ? new TimeOnly(14, 0) : new TimeOnly(18, 0)
+                    });
+                }
+                await context.SaveChangesAsync();
+            }
+
             if (!context.Veterinerler.Any())
             {
                 var tumUzmanliklar = await context.UzmanlikAlanlari.ToListAsync();

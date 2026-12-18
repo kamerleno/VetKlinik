@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Models.ViewModels;
 using VetKlinik.Services;
 
 namespace VetKlinik.Controllers
@@ -108,40 +109,110 @@ namespace VetKlinik.Controllers
 
         public async Task<IActionResult> Create()
         {
-            await HayvanDropdownDoldur();
-            await HizmetDropdownDoldur();
-            return View();
+            await FormListeleriniDoldur();
+            return View(new RandevuFormViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            int evcilHayvanId, int veterinerId, int hizmetId, DateTime baslangic)
+        public async Task<IActionResult> Create(RandevuFormViewModel form)
         {
-            var userId = _userManager.GetUserId(User) ?? "";
-
-            var sonuc = await _randevuService.RandevuOlustur(
-                evcilHayvanId, veterinerId, hizmetId, baslangic, userId);
-
-            if (sonuc.Basarili)
+            if (ModelState.IsValid)
             {
-                TempData["Basari"] = sonuc.Mesaj;
-                return RedirectToAction(nameof(Index));
+                var sonuc = await _randevuService.RandevuOlustur(
+                    form.EvcilHayvanId!.Value, form.VeterinerId!.Value, form.HizmetId!.Value,
+                    form.Baslangic!.Value, _userManager.GetUserId(User) ?? "");
+
+                if (sonuc.Basarili)
+                {
+                    TempData["Basari"] = sonuc.Mesaj;
+                    return RedirectToAction(nameof(Index));
+                }
+                ModelState.AddModelError("", sonuc.Mesaj);
             }
 
-            ModelState.AddModelError("", sonuc.Mesaj);
-            await HayvanDropdownDoldur(evcilHayvanId);
-            await HizmetDropdownDoldur(hizmetId);
-            return View();
+            await FormListeleriniDoldur();
+            return View(form);
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var randevu = await SahipVeyaAdminRandevusu(id);
+            if (randevu == null) return NotFound();
+
+            if (randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi)
+            {
+                TempData["Hata"] = "Yalnızca bekleyen veya onaylanan randevular düzenlenebilir.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            ViewBag.HayvanAdi = randevu.EvcilHayvan?.Ad;
+            await FormListeleriniDoldur();
+            return View(new RandevuFormViewModel
+            {
+                Id            = randevu.Id,
+                EvcilHayvanId = randevu.EvcilHayvanId,
+                HizmetId      = randevu.HizmetId,
+                VeterinerId   = randevu.VeterinerId,
+                Tarih         = DateOnly.FromDateTime(randevu.Baslangic),
+                Baslangic     = randevu.Baslangic
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, RandevuFormViewModel form)
+        {
+            if (id != form.Id) return NotFound();
+            var randevu = await SahipVeyaAdminRandevusu(id);
+            if (randevu == null) return NotFound();
+
+            if (ModelState.IsValid)
+            {
+                var sonuc = await _randevuService.RandevuGuncelle(
+                    id, form.VeterinerId!.Value, form.HizmetId!.Value, form.Baslangic!.Value,
+                    _userManager.GetUserId(User) ?? "", User.IsInRole(Roller.Admin));
+
+                if (sonuc.Basarili)
+                {
+                    TempData["Basari"] = sonuc.Mesaj;
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+                ModelState.AddModelError("", sonuc.Mesaj);
+            }
+
+            ViewBag.HayvanAdi = randevu.EvcilHayvan?.Ad;
+            await FormListeleriniDoldur();
+            return View(form);
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            var randevu = await SahipVeyaAdminRandevusu(id);
+            if (randevu == null) return NotFound();
+            return View(randevu);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            if (await SahipVeyaAdminRandevusu(id) == null) return NotFound();
+
+            var sonuc = await _randevuService.Sil(id,
+                _userManager.GetUserId(User) ?? "", User.IsInRole(Roller.Admin));
+
+            TempData[sonuc.Basarili ? "Basari" : "Hata"] = sonuc.Mesaj;
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
-        public async Task<IActionResult> UygunSaatlerGetirJson(int hizmetId, string tarih)
+        public async Task<IActionResult> UygunSaatlerGetirJson(int hizmetId, string tarih, int? randevuId)
         {
             if (!DateOnly.TryParse(tarih, out var tarihObj))
                 return BadRequest("Geçersiz tarih formatı.");
 
-            var saatler = await _randevuService.UygunSaatleriGetir(hizmetId, tarihObj);
+            var saatler = await _randevuService.UygunSaatleriGetir(hizmetId, tarihObj, randevuId);
             return Json(saatler);
         }
 
@@ -229,20 +300,25 @@ namespace VetKlinik.Controllers
             return hayvan?.SahipId == userId;
         }
 
-        private async Task HayvanDropdownDoldur(int seciliId = 0)
+        private async Task<Randevu?> SahipVeyaAdminRandevusu(int id)
         {
-            var userId   = _userManager.GetUserId(User);
-            var hayvanlar = await _context.EvcilHayvanlar
-                .Where(h => h.SahipId == userId)
-                .ToListAsync();
-            ViewBag.EvcilHayvanId = new SelectList(hayvanlar, "Id", "Ad", seciliId);
+            var userId  = _userManager.GetUserId(User);
+            var isAdmin = User.IsInRole(Roller.Admin);
+            return await _context.Randevular
+                .Include(r => r.EvcilHayvan)
+                .Include(r => r.Veteriner)
+                .Include(r => r.Hizmet)
+                .FirstOrDefaultAsync(r => r.Id == id
+                    && (isAdmin || r.EvcilHayvan!.SahipId == userId));
         }
 
-        private async Task HizmetDropdownDoldur(int seciliId = 0)
+        private async Task FormListeleriniDoldur()
         {
-            ViewBag.HizmetId = new SelectList(
-                await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync(),
-                "Id", "Ad", seciliId);
+            var userId = _userManager.GetUserId(User);
+            ViewBag.Hayvanlar = new SelectList(
+                await _context.EvcilHayvanlar.Where(h => h.SahipId == userId).ToListAsync(), "Id", "Ad");
+            ViewBag.Hizmetler = new SelectList(
+                await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync(), "Id", "Ad");
         }
     }
 }

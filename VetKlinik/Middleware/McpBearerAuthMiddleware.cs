@@ -14,31 +14,43 @@ namespace VetKlinik.Middleware
             ApplicationDbContext db,
             SignInManager<ApplicationUser> signInManager)
         {
-            if (!context.User.Identity?.IsAuthenticated == true
-                && context.Request.Path.StartsWithSegments("/mcp"))
+            if (context.Request.Path.StartsWithSegments("/mcp"))
             {
-                var authHeader = context.Request.Headers.Authorization
-                    .FirstOrDefault();
-
-                if (authHeader?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true)
+                var kullanici = await TokenSahibiniBul(context, db);
+                if (kullanici == null)
                 {
-                    var rawToken = authHeader["Bearer ".Length..].Trim();
-                    var hash     = Sha256Hex(rawToken);
-
-                    var apiToken = await db.ApiTokenlar
-                        .Include(t => t.Kullanici)
-                        .FirstOrDefaultAsync(t => t.TokenHash == hash);
-
-                    if (apiToken?.Kullanici != null)
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    context.Response.Headers.WWWAuthenticate = "Bearer";
+                    await context.Response.WriteAsJsonAsync(new
                     {
-                        var principal = await signInManager
-                            .CreateUserPrincipalAsync(apiToken.Kullanici);
-                        context.User = principal;
-                    }
+                        hata = "Geçerli bir Bearer token gerekli. Token eksik, hatalı veya süresi dolmuş."
+                    });
+                    return;
                 }
+
+                context.User = await signInManager.CreateUserPrincipalAsync(kullanici);
             }
 
             await next(context);
+        }
+
+        private static async Task<ApplicationUser?> TokenSahibiniBul(
+            HttpContext context, ApplicationDbContext db)
+        {
+            var authHeader = context.Request.Headers.Authorization.FirstOrDefault();
+            if (authHeader?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) != true)
+                return null;
+
+            var hash  = Sha256Hex(authHeader["Bearer ".Length..].Trim());
+            var simdi = DateTime.Now;
+
+            var apiToken = await db.ApiTokenlar
+                .Include(t => t.Kullanici)
+                .FirstOrDefaultAsync(t =>
+                    t.TokenHash == hash &&
+                    (t.SonKullanmaTarihi == null || t.SonKullanmaTarihi > simdi));
+
+            return apiToken?.Kullanici;
         }
 
         public static string Sha256Hex(string input)

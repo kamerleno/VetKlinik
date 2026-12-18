@@ -10,6 +10,13 @@ namespace VetKlinik.Services
 
         public AsiService(ApplicationDbContext context) => _context = context;
 
+        public Task<EvcilHayvan?> SahibininHayvaniniBulAsync(string hayvanAdi, string sahipId)
+            => _context.EvcilHayvanlar
+                .Include(h => h.AsiKayitlari)
+                .FirstOrDefaultAsync(h =>
+                    h.SahipId == sahipId &&
+                    h.Ad.ToLower() == hayvanAdi.ToLower());
+
         public async Task<IslemSonucu> EkleAsync(AsiKaydi asi)
         {
             var hayvan = await _context.EvcilHayvanlar.FindAsync(asi.EvcilHayvanId);

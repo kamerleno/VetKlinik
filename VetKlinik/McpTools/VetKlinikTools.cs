@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Server;
-using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -11,7 +9,8 @@ namespace VetKlinik.McpTools
     [McpServerToolType]
     public class VetKlinikTools(
         IRandevuService randevuService,
-        ApplicationDbContext db,
+        IHizmetService hizmetService,
+        IAsiService asiService,
         IHttpContextAccessor httpContextAccessor)
     {
         private string UserId =>
@@ -22,9 +21,7 @@ namespace VetKlinik.McpTools
         [Description("Klinikte sunulan tüm hizmetleri, sürelerini ve ücretlerini listeler.")]
         public async Task<string> HizmetleriListele()
         {
-            var hizmetler = await db.Hizmetler
-                .OrderBy(h => h.Ad)
-                .ToListAsync();
+            var hizmetler = await hizmetService.ListeleAsync();
 
             if (!hizmetler.Any())
                 return "Henüz kayıtlı hizmet bulunmuyor.";
@@ -51,7 +48,7 @@ namespace VetKlinik.McpTools
             if (!DateOnly.TryParse(tarih, out var tarihObj))
                 return $"Geçersiz tarih formatı: '{tarih}'. YYYY-MM-DD kullanın (örn. 2026-12-20).";
 
-            var hizmet = await db.Hizmetler.FindAsync(hizmetId);
+            var hizmet = await hizmetService.BulAsync(hizmetId);
             if (hizmet == null)
                 return $"ID={hizmetId} olan hizmet bulunamadı. Önce hizmetleri_listele çağırın.";
 
@@ -80,11 +77,7 @@ namespace VetKlinik.McpTools
             if (string.IsNullOrWhiteSpace(UserId))
                 return "Bu araç için giriş yapmanız gerekiyor. Lütfen Bearer token gönderin.";
 
-            var hayvan = await db.EvcilHayvanlar
-                .Include(h => h.AsiKayitlari)
-                .FirstOrDefaultAsync(h =>
-                    h.SahipId == UserId &&
-                    h.Ad.ToLower() == hayvanAdi.ToLower());
+            var hayvan = await asiService.SahibininHayvaniniBulAsync(hayvanAdi, UserId);
 
             if (hayvan == null)
                 return $"'{hayvanAdi}' adında bir hayvanınız bulunamadı.";
@@ -144,10 +137,7 @@ namespace VetKlinik.McpTools
             if (!DateTime.TryParse(tarihSaat, out var baslangic))
                 return $"Geçersiz tarih/saat formatı: '{tarihSaat}'. ISO 8601 kullanın (örn. 2026-12-20T10:00:00).";
 
-            var hayvan = await db.EvcilHayvanlar
-                .FirstOrDefaultAsync(h =>
-                    h.SahipId == UserId &&
-                    h.Ad.ToLower() == hayvanAdi.ToLower());
+            var hayvan = await asiService.SahibininHayvaniniBulAsync(hayvanAdi, UserId);
 
             if (hayvan == null)
                 return $"'{hayvanAdi}' adında bir hayvanınız bulunamadı.";

@@ -1,0 +1,28 @@
+@model VetKlinik.Models.Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+    ViewData["PageBg"] = "/uploads/arkaplan/arkaplan6.jpg";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h2 class="h4 mb-0">@Model.Ad</h2></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-4">Açıklama</dt> <dd class="col-8">@(Model.Aciklama ?? "—")</dd>
+                    <dt class="col-4">Süre</dt>     <dd class="col-8">@Model.SureDakika dk</dd>
+                    <dt class="col-4">Ücret</dt>    <dd class="col-8">@Model.Ucret.ToString("N2") ₺</dd>
+                </dl>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">Sil</a>
+                }
+                <a asp-action="Index" class="btn btn-secondary btn-sm">← Listeye Dön</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -17,10 +17,13 @@ namespace VetKlinik.Data
         public DbSet<AsiKaydi> AsiKayitlari { get; set; }
         public DbSet<Randevu>   Randevular  { get; set; }
         public DbSet<ApiToken>  ApiTokenlar { get; set; }
+        public DbSet<KlinikSaati> KlinikSaatleri { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<KlinikSaati>().HasIndex(k => k.Gun).IsUnique();
 
             builder.Entity<Randevu>()
                 .HasOne(r => r.Hizmet).WithMany(h => h.Randevular)

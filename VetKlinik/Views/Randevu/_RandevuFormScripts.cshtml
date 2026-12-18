@@ -1,0 +1,80 @@
+@model VetKlinik.Models.ViewModels.RandevuFormViewModel
+@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+<script>
+    const hizmetSel  = document.getElementById('HizmetId');
+    const tarihInput = document.getElementById('Tarih');
+    const saatlerBol = document.getElementById('saatlerBolumu');
+    const saatListe  = document.getElementById('saatlerListesi');
+    const yukLen     = document.getElementById('saatlerYukleniyor');
+    const bos        = document.getElementById('saatlerBos');
+    const vetHidden  = document.getElementById('VeterinerId');
+    const basHidden  = document.getElementById('Baslangic');
+    const randevuId  = @Model.Id;
+
+    $(function () {
+        const dogrulayici = $('#randevuForm').data('validator');
+        if (dogrulayici) dogrulayici.settings.ignore = [];
+    });
+
+    function slotSec(btn, slot) {
+        saatListe.querySelectorAll('.btn').forEach(b =>
+            b.classList.replace('btn-primary', 'btn-outline-primary'));
+        btn.classList.replace('btn-outline-primary', 'btn-primary');
+        vetHidden.value = slot.veterinerId;
+        basHidden.value = slot.baslangicZamani;
+    }
+
+    async function uygunSaatleriYukle() {
+        const hizmetId = hizmetSel.value;
+        const tarih    = tarihInput.value;
+
+        const eskiVet = vetHidden.value;
+        const eskiBas = basHidden.value;
+        saatListe.innerHTML = '';
+        vetHidden.value = '';
+        basHidden.value = '';
+        bos.classList.add('d-none');
+        if (!hizmetId || !tarih) return;
+
+        saatlerBol.classList.remove('d-none');
+        yukLen.classList.remove('d-none');
+
+        let saatler = [];
+        try {
+            const yanit = await fetch(
+                `/Randevu/UygunSaatlerGetirJson?hizmetId=${hizmetId}&tarih=${tarih}&randevuId=${randevuId}`);
+            if (yanit.ok) saatler = await yanit.json();
+        } catch (e) { }
+
+        if (hizmetSel.value !== hizmetId || tarihInput.value !== tarih) return;
+
+        yukLen.classList.add('d-none');
+        bos.classList.toggle('d-none', saatler.length > 0);
+
+        saatler.forEach(slot => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-primary btn-sm';
+
+            const saat = document.createElement('strong');
+            saat.textContent = slot.saat;
+            const vet = document.createElement('small');
+            vet.className = 'd-block';
+            vet.textContent = slot.veterinerAd;
+            btn.append(saat, vet);
+
+            btn.addEventListener('click', () => {
+                slotSec(btn, slot);
+                $(basHidden).valid();
+            });
+            saatListe.appendChild(btn);
+
+            if (String(slot.veterinerId) === eskiVet && slot.baslangicZamani === eskiBas)
+                slotSec(btn, slot);
+        });
+    }
+
+    hizmetSel.addEventListener('change', uygunSaatleriYukle);
+    tarihInput.addEventListener('change', uygunSaatleriYukle);
+    if (hizmetSel.value && tarihInput.value) uygunSaatleriYukle();
+</script>

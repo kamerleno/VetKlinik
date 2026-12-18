@@ -1,0 +1,31 @@
+@model VetKlinik.Models.KlinikSaati
+@{
+    ViewData["Title"] = "Çalışma Saatini Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-4">@KlinikSaati.GunAdi(Model.Gun)</h2>
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3 form-check">
+                <input asp-for="Kapali" class="form-check-input" />
+                <label asp-for="Kapali" class="form-check-label"></label>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Acilis" class="form-label"></label>
+                <input asp-for="Acilis" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                <span asp-validation-for="Acilis" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Kapanis" class="form-label"></label>
+                <input asp-for="Kapanis" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                <span asp-validation-for="Kapanis" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

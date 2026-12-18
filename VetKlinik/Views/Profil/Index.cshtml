@@ -50,6 +50,7 @@
                             <tr>
                                 <th>Etiket</th>
                                 <th>Oluşturulma</th>
+                                <th>Son Kullanma</th>
                                 <th>Hash (ilk 16 karakter)</th>
                                 <th></th>
                             </tr>
@@ -60,6 +61,13 @@
                                 <tr>
                                     <td>@(t.Etiket ?? "—")</td>
                                     <td>@t.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        @(t.SonKullanmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "Süresiz")
+                                        @if (t.SonKullanmaTarihi <= DateTime.Now)
+                                        {
+                                            <span class="badge bg-danger">Süresi doldu</span>
+                                        }
+                                    </td>
                                     <td><code>@t.TokenHash[..16]…</code></td>
                                     <td class="text-end">
                                         <form asp-action="TokenSil" asp-route-id="@t.Id" method="post" class="d-inline">
@@ -86,7 +94,7 @@
                 <p class="mt-2">Bağlantı ayarları:</p>
                 <ul>
                     <li><strong>Transport:</strong> HTTP</li>
-                    <li><strong>URL:</strong> <code>https:
+                    <li><strong>URL:</strong> <code>https://localhost:7118/mcp</code></li>
                     <li><strong>Header:</strong> <code>Authorization: Bearer &lt;erişim_anahtarınız&gt;</code></li>
                 </ul>
                 <p>Oluşturduğunuz anahtarı Inspector'ın "Custom Headers" alanına girin.</p>
