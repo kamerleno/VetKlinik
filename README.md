@@ -1,4 +1,4 @@
-﻿# VetKlinik — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+﻿# VetKlinik — Veteriner Kliniği Randevu ve Hasta Takip Sistemi Web Programlama Proje
 
 | Alan | Bilgi |
 |------|-------|
