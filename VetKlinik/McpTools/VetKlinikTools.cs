@@ -77,18 +77,37 @@ namespace VetKlinik.McpTools
             if (string.IsNullOrWhiteSpace(UserId))
                 return "Bu araç için giriş yapmanız gerekiyor. Lütfen Bearer token gönderin.";
 
-            var hayvan = await asiService.SahibininHayvaniniBulAsync(hayvanAdi, UserId);
+            var hayvanlar = await asiService.SahibininHayvanlariniBulAsync(hayvanAdi, UserId);
 
-            if (hayvan == null)
+            if (hayvanlar.Count == 0)
                 return $"'{hayvanAdi}' adında bir hayvanınız bulunamadı.";
 
-            if (!hayvan.AsiKayitlari.Any())
-                return $"{hayvan.Ad} için aşı kaydı bulunmuyor.";
-
             var bugun = DateOnly.FromDateTime(DateTime.Today);
-            var sb    = new StringBuilder($"{hayvan.Ad} ({hayvan.Tur}) aşı takvimi:\n\n");
+            var sb    = new StringBuilder();
 
-            foreach (var a in hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+            if (hayvanlar.Count > 1)
+                sb.AppendLine($"'{hayvanAdi}' adında {hayvanlar.Count} hayvanınız var, hepsi listeleniyor.\n");
+
+            foreach (var hayvan in hayvanlar)
+                AsiTakvimiYaz(sb, hayvan, await asiService.KayitlariGetirAsync(hayvan.Id), bugun);
+
+            return sb.ToString();
+        }
+
+        private static void AsiTakvimiYaz(
+            StringBuilder sb, EvcilHayvan hayvan, List<AsiKaydi> asilar, DateOnly bugun)
+        {
+            if (asilar.Count == 0)
+            {
+                sb.AppendLine(
+                    $"{hayvan.Ad} ({hayvan.Tur}, ID: {hayvan.Id}) için aşı kaydı bulunmuyor. " +
+                    "Aşı randevuları aşı kaydı sayılmaz; kaydı aşı yapıldıktan sonra veteriner ekler.\n");
+                return;
+            }
+
+            sb.AppendLine($"{hayvan.Ad} ({hayvan.Tur}, ID: {hayvan.Id}) aşı takvimi:\n");
+
+            foreach (var a in asilar)
             {
                 sb.AppendLine($"• {a.AsiAdi}");
                 sb.AppendLine($"  Yapıldığı: {a.YapildigiTarih:dd.MM.yyyy}");
@@ -101,7 +120,7 @@ namespace VetKlinik.McpTools
                     if (kalan < 0)
                         sb.AppendLine($"  Sonraki doz: {sonraki:dd.MM.yyyy} ⚠️ GECİKMİŞ ({-kalan} gün önce yapılmalıydı)");
                     else if (kalan <= 30)
-                        sb.AppendLine($"  Sonraki doz: {sonraki:dd.MM.yyyy} ⏰ YAKLIŞIYOR ({kalan} gün kaldı)");
+                        sb.AppendLine($"  Sonraki doz: {sonraki:dd.MM.yyyy} ⏰ YAKLAŞIYOR ({kalan} gün kaldı)");
                     else
                         sb.AppendLine($"  Sonraki doz: {sonraki:dd.MM.yyyy} ({kalan} gün kaldı)");
                 }
@@ -112,8 +131,6 @@ namespace VetKlinik.McpTools
 
                 sb.AppendLine();
             }
-
-            return sb.ToString();
         }
 
         [McpServerTool(Name = "randevu_olustur")]
@@ -129,7 +146,9 @@ namespace VetKlinik.McpTools
             [Description("Veteriner ID numarası (uygun_saatler çıktısından alın)")]
             int veterinerId,
             [Description("Randevu başlangıç tarihi ve saati — ISO 8601 (örn. 2026-12-20T10:00:00)")]
-            string tarihSaat)
+            string tarihSaat,
+            [Description("Aynı adda birden fazla hayvan varsa hayvanın ID numarası (isteğe bağlı)")]
+            int? hayvanId = null)
         {
             if (string.IsNullOrWhiteSpace(UserId))
                 return "Bu araç için giriş yapmanız gerekiyor. Lütfen Bearer token gönderin.";
@@ -137,10 +156,18 @@ namespace VetKlinik.McpTools
             if (!DateTime.TryParse(tarihSaat, out var baslangic))
                 return $"Geçersiz tarih/saat formatı: '{tarihSaat}'. ISO 8601 kullanın (örn. 2026-12-20T10:00:00).";
 
-            var hayvan = await asiService.SahibininHayvaniniBulAsync(hayvanAdi, UserId);
+            var hayvanlar = await asiService.SahibininHayvanlariniBulAsync(hayvanAdi, UserId);
+            if (hayvanId.HasValue)
+                hayvanlar = hayvanlar.Where(h => h.Id == hayvanId.Value).ToList();
 
-            if (hayvan == null)
+            if (hayvanlar.Count == 0)
                 return $"'{hayvanAdi}' adında bir hayvanınız bulunamadı.";
+
+            if (hayvanlar.Count > 1)
+                return $"'{hayvanAdi}' adında birden fazla hayvanınız var. hayvanId ile birini seçin:\n"
+                     + string.Join("\n", hayvanlar.Select(h => $"- ID: {h.Id} | {h.Ad} | {h.Tur} | {h.Irk}"));
+
+            var hayvan = hayvanlar[0];
 
             var sonuc = await randevuService.RandevuOlustur(
                 hayvan.Id, veterinerId, hizmetId, baslangic, UserId);

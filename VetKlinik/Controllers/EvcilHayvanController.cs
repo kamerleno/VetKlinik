@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers
 {
@@ -13,17 +14,20 @@ namespace VetKlinik.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _env;
+        private readonly IAsiService _asiService;
 
         private static readonly string[] _izinliUzantilar = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
 
         public EvcilHayvanController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            IWebHostEnvironment env)
+            IWebHostEnvironment env,
+            IAsiService asiService)
         {
             _context     = context;
             _userManager = userManager;
             _env         = env;
+            _asiService  = asiService;
         }
 
         private async Task<string?> FotografKaydet(IFormFile dosya)
@@ -134,7 +138,6 @@ namespace VetKlinik.Controllers
         {
             var hayvan = await _context.EvcilHayvanlar
                 .Include(h => h.Sahip)
-                .Include(h => h.AsiKayitlari)
                 .Include(h => h.Randevular).ThenInclude(r => r.Veteriner)
                 .Include(h => h.Randevular).ThenInclude(r => r.Hizmet)
                 .FirstOrDefaultAsync(h => h.Id == id);
@@ -146,6 +149,7 @@ namespace VetKlinik.Controllers
             var isVet   = User.IsInRole(Roller.Veteriner);
             if (!isAdmin && !isVet && hayvan.SahipId != userId) return NotFound();
 
+            hayvan.AsiKayitlari = await _asiService.KayitlariGetirAsync(id);
             return View(hayvan);
         }
 

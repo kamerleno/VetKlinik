@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -6,16 +8,46 @@ namespace VetKlinik.Services
 {
     public class AsiService : IAsiService
     {
+        private static readonly CultureInfo TurkceKultur = CultureInfo.GetCultureInfo("tr-TR");
+
         private readonly ApplicationDbContext _context;
 
         public AsiService(ApplicationDbContext context) => _context = context;
 
-        public Task<EvcilHayvan?> SahibininHayvaniniBulAsync(string hayvanAdi, string sahipId)
-            => _context.EvcilHayvanlar
-                .Include(h => h.AsiKayitlari)
-                .FirstOrDefaultAsync(h =>
-                    h.SahipId == sahipId &&
-                    h.Ad.ToLower() == hayvanAdi.ToLower());
+        public Task<List<AsiKaydi>> KayitlariGetirAsync(int evcilHayvanId)
+            => _context.AsiKayitlari
+                .AsNoTracking()
+                .Where(a => a.EvcilHayvanId == evcilHayvanId)
+                .OrderByDescending(a => a.YapildigiTarih)
+                .ToListAsync();
+
+        public async Task<List<EvcilHayvan>> SahibininHayvanlariniBulAsync(string hayvanAdi, string sahipId)
+        {
+            var hayvanlar = await _context.EvcilHayvanlar
+                .AsNoTracking()
+                .Where(h => h.SahipId == sahipId)
+                .OrderBy(h => h.Id)
+                .ToListAsync();
+
+            var aranan = KucukHarf(hayvanAdi);
+            var tamEslesen = hayvanlar.Where(h => KucukHarf(h.Ad) == aranan).ToList();
+            if (tamEslesen.Count > 0) return tamEslesen;
+
+            var sadeAranan = Sadelestir(hayvanAdi);
+            return hayvanlar.Where(h => Sadelestir(h.Ad) == sadeAranan).ToList();
+        }
+
+        private static string KucukHarf(string metin)
+            => metin.Trim().Normalize(NormalizationForm.FormC).ToLower(TurkceKultur);
+
+        private static string Sadelestir(string metin)
+        {
+            var harfler = KucukHarf(metin)
+                .Replace('ı', 'i')
+                .Normalize(NormalizationForm.FormD)
+                .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark);
+            return string.Concat(harfler);
+        }
 
         public async Task<IslemSonucu> EkleAsync(AsiKaydi asi)
         {

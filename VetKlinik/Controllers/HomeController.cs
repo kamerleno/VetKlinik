@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
-//vet klinik ana kontrol sayfası 
+//vet klinik ana kontrol sayı bütün kontrol işlemleri buradan yapılır. Ana sayfa, gizlilik politikası ve hata sayfası gibi işlemler burada yönetilir.
 
 namespace VetKlinik.Controllers
 {

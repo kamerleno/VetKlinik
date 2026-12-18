@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Dtos;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers.Api
 {
@@ -15,13 +16,16 @@ namespace VetKlinik.Controllers.Api
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IAsiService _asiService;
 
         public EvcilHayvanlarController(
             ApplicationDbContext context,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IAsiService asiService)
         {
             _context     = context;
             _userManager = userManager;
+            _asiService  = asiService;
         }
 
 
@@ -29,7 +33,6 @@ namespace VetKlinik.Controllers.Api
         public async Task<IActionResult> GetAsilar(int id)
         {
             var hayvan = await _context.EvcilHayvanlar
-                .Include(h => h.AsiKayitlari)
                 .FirstOrDefaultAsync(h => h.Id == id);
 
             if (hayvan == null) return NotFound("Evcil hayvan bulunamadı.");
@@ -43,8 +46,8 @@ namespace VetKlinik.Controllers.Api
 
             var bugun = DateOnly.FromDateTime(DateTime.Today);
 
-            var dto = hayvan.AsiKayitlari
-                .OrderByDescending(a => a.YapildigiTarih)
+            var asilar = await _asiService.KayitlariGetirAsync(id);
+            var dto = asilar
                 .Select(a => new AsiDto
                 {
                     Id               = a.Id,
