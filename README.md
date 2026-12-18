@@ -443,16 +443,4 @@ VetKlinik/
 
 ---
 
-## 11. Teslim Kontrol Listesi
 
-- [x] `dotnet build` 0 hata; uygulama açılıyor; veritabanı otomatik oluşuyor
-- [x] Admin `B241210093@sakarya.edu.tr` / `sau` ile giriş yapılabiliyor
-- [x] Üye adres çubuğunda id değiştirerek başka üyenin kaydına erişemiyor
-- [x] REST API uçları Swagger'dan test edildi
-- [x] MCP Inspector bağlantısı kuruldu, araçlar çağrıldı
-- [ ] Ekran görüntüleri `docs/images/` klasörüne eklendi
-- [ ] Öğrenci numarası ve GitHub linki README'de güncellendi
-- [ ] Depo **public** (gizli pencerede kontrol edildi)
-- [ ] `bin/`, `obj/`, `.vs/` depoda yok (`.gitignore`)
-- [ ] SABİS'e 3 satırlık `.txt` yüklendi (öğrenci no / ad soyad / GitHub adresi)
-- [ ] 23:59'dan sonra push yapılmadı
