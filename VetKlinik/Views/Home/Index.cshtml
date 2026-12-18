@@ -1,25 +1,109 @@
-﻿<section class="vet-hero rounded-4 p-5 mb-5 text-white">
+@model IEnumerable<VetKlinik.Models.Hizmet>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    ViewData["PageBg"] = "/uploads/arkaplan/arkaplan2.jpg";
+
+    string HizmetIkon(string ad)
+    {
+        var a = ad.ToLower();
+        if (a.Contains("aşı") || a.Contains("asi"))            return "bi-syringe";
+        if (a.Contains("diş") || a.Contains("dis"))            return "bi-moisture";
+        if (a.Contains("cerrahi") || a.Contains("operasyon"))  return "bi-scissors";
+        if (a.Contains("röntgen") || a.Contains("x-ray"))      return "bi-radioactive";
+        if (a.Contains("ultrason") || a.Contains("usg"))       return "bi-broadcast";
+        if (a.Contains("kan") || a.Contains("tahlil"))         return "bi-droplet-half";
+        if (a.Contains("kısırlaştırma") || a.Contains("sterilizasyon")) return "bi-gender-neuter";
+        return "bi-heart-pulse";
+    }
+
+    string[] gradients = [
+        "linear-gradient(135deg,#2a9d8f,#264653)",
+        "linear-gradient(135deg,#e76f51,#c05328)",
+        "linear-gradient(135deg,#4f86c6,#2a4d8f)",
+        "linear-gradient(135deg,#8e44ad,#5b2c6f)",
+        "linear-gradient(135deg,#27ae60,#1a6b3d)",
+        "linear-gradient(135deg,#d4a017,#8b6914)",
+    ];
+    int hizmetIdx = 0;
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="alert alert-primary d-flex align-items-center justify-content-between mb-4" role="alert">
+        <span>📊 Bugünün randevuları ve ciro raporu için Admin Paneli'ne gidin.</span>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-sm btn-primary ms-3">Admin Paneli</a>
+    </div>
+}
+
+<section class="vet-hero rounded-4 p-5 mb-5 text-white">
     <div class="row align-items-center">
         <div class="col-md-7">
-            <h1 class="display-5 fw-bold">Patili dostlarınız emin ellerde 🐾</h1>
+            <h1 class="display-5 fw-bold">Patili dostlarınız emin ellerde</h1>
             <p class="lead">Online randevu alın, aşı takvimini asla kaçırmayın.</p>
-            <a href="#" class="btn btn-vurgu btn-lg px-4">
-                <i class="bi bi-calendar-heart"></i> Randevu Al
+            <a asp-controller="Randevu" asp-action="Create" class="btn btn-vurgu btn-lg px-4">
+                Randevu Al
             </a>
         </div>
         <div class="col-md-5 text-center mt-4 mt-md-0">
-            <img src="~/images/hero.png" class="img-fluid rounded-4" alt="Kedi ve köpek" />
+            <img src="~/images/hero.png" class="img-fluid rounded-4" alt="Kedi ve köpek" onerror="this.style.display='none'" />
         </div>
     </div>
 </section>
 
-<!-- Örnek bir hizmet kartı -->
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card vet-kart text-center p-4 h-100">
-            <i class="bi bi-shield-plus"></i>
-            <h5 class="mt-3 fw-bold">Aşı</h5>
-            <p class="text-muted">15 dk · 350 ₺</p>
+<h2 class="mb-4">Hizmetlerimiz</h2>
+@if (Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var h in Model)
+        {
+            var grad = gradients[hizmetIdx % gradients.Length];
+            hizmetIdx++;
+            <div class="col-md-4 col-sm-6">
+                <div class="hayvan-kart shadow-lg" style="background:@grad;min-height:220px;">
+                    <div class="hayvan-kart-gradient" style="min-height:220px;justify-content:space-between;padding:1.25rem;">
+                        <div class="text-center">
+                            <i class="bi @HizmetIkon(h.Ad)" style="font-size:3rem;color:rgba(255,255,255,0.9);"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-white fw-bold mb-1" style="font-size:1.2rem;text-shadow:0 1px 4px rgba(0,0,0,.5);">@h.Ad</h5>
+                            <p class="text-white-50 small mb-2">@h.Aciklama</p>
+                            <div class="d-flex gap-2 text-white small">
+                                <span class="badge bg-white bg-opacity-25">
+                                    <i class="bi bi-clock me-1"></i>@h.SureDakika dk
+                                </span>
+                                <span class="badge bg-white bg-opacity-25">
+                                    <i class="bi bi-tag me-1"></i>@h.Ucret.ToString("N0") ₺
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-center p-4 h-100 shadow-sm">
+                <h5 class="mt-3 fw-bold">Muayene</h5>
+                <p class="text-muted">Genel sağlık kontrolü</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-4 h-100 shadow-sm">
+                <h5 class="mt-3 fw-bold">Aşı</h5>
+                <p class="text-muted">Koruyucu aşılama</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-4 h-100 shadow-sm">
+                <h5 class="mt-3 fw-bold">Diş Temizliği</h5>
+                <p class="text-muted">Profesyonel ağız bakımı</p>
+            </div>
         </div>
     </div>
-</div>
+
+   
+}

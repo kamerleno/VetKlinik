@@ -19,6 +19,9 @@ namespace VetKlinik.Models
         [Display(Name = "Telefon")]
         public string? Telefon { get; set; }
 
+        [Display(Name = "Fotoğraf")]
+        public string? FotografYolu { get; set; }
+
         public string? KullaniciId { get; set; }
         public ApplicationUser? Kullanici { get; set; }
 

@@ -1,0 +1,32 @@
+@model VetKlinik.Models.UzmanlikAlani
+@{
+    ViewData["Title"] = "Uzmanlık Alanı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-4 text-danger">Uzmanlık Alanı Sil</h2>
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Hata"]</div>
+        }
+
+        <div class="card border-danger mb-3">
+            <div class="card-body">
+                <p><strong>@Model.Ad</strong> alanı silinecektir. Bu işlem geri alınamaz.</p>
+                @if (Model.Veterinerler.Any())
+                {
+                    <p class="text-danger">Bu alana atanmış @Model.Veterinerler.Count veteriner var!</p>
+                }
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

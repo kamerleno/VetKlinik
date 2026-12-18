@@ -1,28 +1,24 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
 
 namespace VetKlinik.Controllers
 {
- 
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
         {
-            var model = new Hizmetler
-            {
-                KlinikAd = "Kamerleno Veteriner Kliniği",
-                KlinikAdres = "123 tunceli sok. karakoyun mah.",
-                CalismaSaatleri = "Pazartesi-Cuma 09:00-18:00",
-                Hizmetlerimiz = new List<Hizmetler>
-                {
-                    new Hizmetler { }
+            _context = context;
+        }
 
-                }
-            };
-
-            return View(model);
+        public async Task<IActionResult> Index()
+        {
+            var hizmetler = await _context.Hizmetler.ToListAsync();
+            return View(hizmetler);
         }
 
         public IActionResult Privacy()
@@ -30,7 +26,6 @@ namespace VetKlinik.Controllers
             return View();
         }
 
-        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

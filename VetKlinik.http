@@ -1,0 +1,62 @@
+### VetKlinik REST API — Test Dosyası
+### Visual Studio / VS Code REST Client uzantısıyla çalışır.
+### Not: [Authorize] gerektiren uçlar için önce tarayıcıda giriş yapıp
+###       Cookie başlığını buraya kopyalamanız gerekir.
+
+@baseUrl = https://localhost:7118
+
+### ----------------------------------------------------------------
+### 1. Tüm veterinerleri listele (herkese açık)
+### ----------------------------------------------------------------
+GET {{baseUrl}}/api/veterinerler
+Accept: application/json
+
+###
+
+### ----------------------------------------------------------------
+### 2. Belirli tarihte belirli hizmet için uygun saatler (herkese açık)
+###    hizmetId: veritabanındaki Hizmet.Id değeri
+###    tarih   : YYYY-MM-DD formatında
+### ----------------------------------------------------------------
+GET {{baseUrl}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-20
+Accept: application/json
+
+###
+
+### ----------------------------------------------------------------
+### 3. Evcil hayvanın aşı geçmişi (giriş gerekli)
+###    id: EvcilHayvan.Id değeri
+###    Cookie: tarayıcıdan kopyalayın
+### ----------------------------------------------------------------
+GET {{baseUrl}}/api/evcilhayvanlar/1/asilar
+Accept: application/json
+Cookie: .AspNetCore.Identity.Application=<BURAYA_COOKIE>
+
+###
+
+### ----------------------------------------------------------------
+### 4. Hizmet bazlı ciro raporu (yalnızca Admin)
+###    baslangic / bitis: YYYY-MM-DD (opsiyonel)
+### ----------------------------------------------------------------
+GET {{baseUrl}}/api/raporlar/hizmetler?baslangic=2026-01-01&bitis=2026-12-31
+Accept: application/json
+Cookie: .AspNetCore.Identity.Application=<BURAYA_ADMIN_COOKIE>
+
+###
+
+### ----------------------------------------------------------------
+### 5. Yeni randevu oluştur (giriş gerekli)
+###    BaslangicZamani: ISO 8601 formatında
+### ----------------------------------------------------------------
+POST {{baseUrl}}/api/randevular
+Content-Type: application/json
+Cookie: .AspNetCore.Identity.Application=<BURAYA_COOKIE>
+
+{
+  "evcilHayvanId": 1,
+  "veterinerId": 1,
+  "hizmetId": 1,
+  "baslangic": "2026-12-22T10:00:00"
+}
+
+###

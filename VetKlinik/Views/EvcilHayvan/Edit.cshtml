@@ -1,0 +1,80 @@
+@model VetKlinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4">Hayvan Bilgilerini Düzenle</h2>
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tur" class="form-label"></label>
+                <select asp-for="Tur" class="form-select">
+                    <option value="">-- Tür Seçiniz --</option>
+                    <option value="Kedi">Kedi</option>
+                    <option value="Köpek">Köpek</option>
+                    <option value="Kuş">Kuş</option>
+                    <option value="Tavşan">Tavşan</option>
+                    <option value="Hamster">Hamster</option>
+                    <option value="Diğer">Diğer</option>
+                </select>
+                <span asp-validation-for="Tur" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Irk" class="form-label"></label>
+                <input asp-for="Irk" class="form-control" />
+                <span asp-validation-for="Irk" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DogumTarihi" class="form-label"></label>
+                <input asp-for="DogumTarihi" type="date" class="form-control" />
+                <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Kilo" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Kilo" type="number" class="form-control" step="0.01" min="0.01" max="200" />
+                    <span class="input-group-text">kg</span>
+                </div>
+                <span asp-validation-for="Kilo" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    <i class="bi bi-camera me-1"></i>Fotoğraf <span class="text-muted small">(boş bırakırsanız mevcut fotoğraf korunur)</span>
+                </label>
+                @if (!string.IsNullOrEmpty(Model.FotografYolu))
+                {
+                    <div class="mb-2">
+                        <img src="@Model.FotografYolu" alt="Mevcut fotoğraf"
+                             class="foto-cerceve" style="width:80px;height:80px;" />
+                    </div>
+                }
+                <input type="file" name="fotograf" class="form-control"
+                       accept=".jpg,.jpeg,.png,.gif,.webp" />
+                <span class="text-danger small">@Html.ValidationMessage("FotografYolu")</span>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

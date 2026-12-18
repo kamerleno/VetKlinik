@@ -1,0 +1,96 @@
+@using VetKlinik.Models
+@{
+    ViewData["Title"] = "Profilim & API Erişim Anahtarları";
+    var tokenler = ViewBag.Tokenler as List<ApiToken> ?? [];
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <h2 class="mb-4">Profilim</h2>
+
+        @if (TempData["YeniToken"] is string yeniToken)
+        {
+            <div class="alert alert-success">
+                <strong>Erişim anahtarı oluşturuldu.</strong>
+                Bu değeri güvenli bir yere kaydedin — bir daha gösterilmeyecek.<br>
+                <code class="user-select-all fs-6">@yeniToken</code>
+            </div>
+        }
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Yeni Erişim Anahtarı Oluştur</div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    Bu anahtar MCP Inspector veya diğer AI araçlarının kliniğe bağlanması için kullanılır.
+                    <code>Authorization: Bearer &lt;anahtar&gt;</code> başlığıyla gönderilir.
+                </p>
+                <form asp-action="TokenOlustur" method="post" class="d-flex gap-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <div class="flex-grow-1">
+                        <label for="etiket" class="form-label small">Etiket (opsiyonel)</label>
+                        <input type="text" name="etiket" id="etiket" class="form-control"
+                               placeholder="ör. MCP Inspector, Claude Desktop" maxlength="50" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Oluştur</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Erişim Anahtarlarım</div>
+            <div class="card-body">
+                @if (!tokenler.Any())
+                {
+                    <p class="text-muted mb-0">Henüz erişim anahtarı oluşturmadınız.</p>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Etiket</th>
+                                <th>Oluşturulma</th>
+                                <th>Hash (ilk 16 karakter)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in tokenler)
+                            {
+                                <tr>
+                                    <td>@(t.Etiket ?? "—")</td>
+                                    <td>@t.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td><code>@t.TokenHash[..16]…</code></td>
+                                    <td class="text-end">
+                                        <form asp-action="TokenSil" asp-route-id="@t.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Bu anahtarı silmek istediğinizden emin misiniz?')">
+                                                Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header fw-bold">MCP Inspector ile Test Etme</div>
+            <div class="card-body small">
+                <p>MCP Inspector'ı başlatmak için terminalde:</p>
+                <pre class="bg-light p-2 rounded">npx @@modelcontextprotocol/inspector</pre>
+                <p class="mt-2">Bağlantı ayarları:</p>
+                <ul>
+                    <li><strong>Transport:</strong> HTTP</li>
+                    <li><strong>URL:</strong> <code>https:
+                    <li><strong>Header:</strong> <code>Authorization: Bearer &lt;erişim_anahtarınız&gt;</code></li>
+                </ul>
+                <p>Oluşturduğunuz anahtarı Inspector'ın "Custom Headers" alanına girin.</p>
+            </div>
+        </div>
+    </div>
+</div>

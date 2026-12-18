@@ -1,0 +1,156 @@
+@model IEnumerable<VetKlinik.Models.Randevu>
+@using VetKlinik.Models
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "Tüm Randevular"
+                      : User.IsInRole("Veteriner") ? "Randevularım"
+                      : "Randevularım";
+
+    string RozetRenk(RandevuDurumu d) => d switch
+    {
+        RandevuDurumu.Bekliyor    => "warning text-dark",
+        RandevuDurumu.Onaylandi   => "success",
+        RandevuDurumu.Reddedildi  => "danger",
+        RandevuDurumu.Tamamlandi  => "primary",
+        RandevuDurumu.IptalEdildi => "secondary",
+        _                         => "light"
+    };
+    string DurumAdi(RandevuDurumu d) => d switch
+    {
+        RandevuDurumu.Bekliyor    => "Bekliyor",
+        RandevuDurumu.Onaylandi   => "Onaylandı",
+        RandevuDurumu.Reddedildi  => "Reddedildi",
+        RandevuDurumu.Tamamlandi  => "Tamamlandı",
+        RandevuDurumu.IptalEdildi => "İptal Edildi",
+        _                         => d.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>@ViewData["Title"]</h2>
+    @if (!User.IsInRole("Admin") && !User.IsInRole("Veteriner"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Randevu Al</a>
+    }
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-4 align-items-end">
+        <div class="col-auto">
+            <label class="form-label small">Durum</label>
+            <select name="durum" asp-items="ViewBag.DurumListesi" class="form-select form-select-sm">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label small">Başlangıç Tarihi</label>
+            <input type="date" name="baslangicTarih" value="@ViewBag.BaslangicTarih"
+                   class="form-control form-control-sm" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small">Bitiş Tarihi</label>
+            <input type="date" name="bitisTarih" value="@ViewBag.BitisTarih"
+                   class="form-control form-control-sm" />
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">Filtrele</button>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+        </div>
+    </form>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz randevu bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                    {
+                        <th>Hayvan Sahibi</th>
+                        <th>Evcil Hayvan</th>
+                    }
+                    else
+                    {
+                        <th>Evcil Hayvan</th>
+                    }
+                    <th>Veteriner</th>
+                    <th>Hizmet</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+
+                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                            <td>@r.EvcilHayvan?.Sahip?.AdSoyad</td>
+                            <td>@r.EvcilHayvan?.Ad</td>
+                        }
+                        else
+                        {
+                            <td>@r.EvcilHayvan?.Ad</td>
+                        }
+
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.SureDakika dk</td>
+                        <td>@r.Ucret.ToString("N2") ₺</td>
+                        <td>
+                            <span class="badge bg-@RozetRenk(r.Durum)">@DurumAdi(r.Durum)</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@r.Id"
+                               class="btn btn-sm btn-outline-primary">Detay</a>
+
+                            @if (!User.IsInRole("Admin") && !User.IsInRole("Veteriner")
+                                 && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+                            {
+                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-warning"
+                                            onclick="return confirm('Bu randevuyu iptal etmek istediğinizden emin misiniz?')">
+                                        İptal Et
+                                    </button>
+                                </form>
+                            }
+
+                            @if ((User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                                  && r.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Onayla</button>
+                                </form>
+                                <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                            }
+
+                            @if ((User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                                  && r.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-action="Tamamla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Tamamla</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

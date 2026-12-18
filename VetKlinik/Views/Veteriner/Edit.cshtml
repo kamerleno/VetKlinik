@@ -1,0 +1,74 @@
+@model VetKlinik.Models.ViewModels.VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Veteriner Düzenle</h2>
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Unvan" class="form-label"></label>
+                <input asp-for="Unvan" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" />
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telefon" class="form-label"></label>
+                <input asp-for="Telefon" class="form-control" />
+                <span asp-validation-for="Telefon" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Uzmanlık Alanları</label>
+                    @foreach (var item in Model.UzmanlikSecenekleri)
+                    {
+                        <div class="form-check">
+                            <input type="checkbox" name="SecilenUzmanlikIds" value="@item.Id"
+                                   class="form-check-input" id="uzm_@item.Id"
+                                   @(item.Secili ? "checked" : "") />
+                            <label class="form-check-label" for="uzm_@item.Id">@item.Ad</label>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Verebileceği Hizmetler</label>
+                    @foreach (var item in Model.HizmetSecenekleri)
+                    {
+                        <div class="form-check">
+                            <input type="checkbox" name="SecilenHizmetIds" value="@item.Id"
+                                   class="form-check-input" id="hiz_@item.Id"
+                                   @(item.Secili ? "checked" : "") />
+                            <label class="form-check-label" for="hiz_@item.Id">@item.Ad</label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><i class="bi bi-camera me-1"></i>Fotoğraf <span class="text-muted small">(boş bırakırsanız mevcut korunur)</span></label>
+                @if (!string.IsNullOrEmpty(Model.FotografYolu))
+                {
+                    <div class="mb-2">
+                        <img src="@Model.FotografYolu" alt="Mevcut fotoğraf" class="foto-cerceve" style="width:80px;height:80px;" />
+                    </div>
+                }
+                <input type="file" name="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

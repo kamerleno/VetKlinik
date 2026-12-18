@@ -1,0 +1,37 @@
+@model VetKlinik.Models.Veteriner
+@{
+    ViewData["Title"] = "Veteriner Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4 text-danger">Veteriner Kaydını Sil</h2>
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Hata"]</div>
+        }
+
+        <div class="card border-danger mb-3">
+            <div class="card-body">
+                <p>Şu veteriner kaydı <strong>kalıcı olarak silinecektir:</strong></p>
+                <dl class="row mb-0">
+                    <dt class="col-4">Ad Soyad</dt> <dd class="col-8">@Model.AdSoyad</dd>
+                    <dt class="col-4">Unvan</dt>     <dd class="col-8">@(Model.Unvan ?? "—")</dd>
+                    <dt class="col-4">Telefon</dt>   <dd class="col-8">@(Model.Telefon ?? "—")</dd>
+                </dl>
+                @if (Model.Randevular.Any())
+                {
+                    <p class="text-danger mt-2 mb-0">Bu veterinere ait @Model.Randevular.Count randevu kaydı var!</p>
+                }
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

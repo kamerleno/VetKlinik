@@ -1,0 +1,155 @@
+@model VetKlinik.Models.Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad + " — Detay";
+    var gunler = new Dictionary<DayOfWeek, string>
+    {
+        [DayOfWeek.Monday]    = "Pazartesi",
+        [DayOfWeek.Tuesday]   = "Salı",
+        [DayOfWeek.Wednesday] = "Çarşamba",
+        [DayOfWeek.Thursday]  = "Perşembe",
+        [DayOfWeek.Friday]    = "Cuma",
+        [DayOfWeek.Saturday]  = "Cumartesi",
+        [DayOfWeek.Sunday]    = "Pazar",
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" alt="@Model.AdSoyad" class="foto-cerceve" />
+        }
+        <div>
+            @if (!string.IsNullOrEmpty(Model.Unvan))
+            {
+                <small class="text-muted fs-5">@Model.Unvan</small><br />
+            }
+            <h2 class="mb-0">@Model.AdSoyad</h2>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-primary btn-sm">← Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Bilgiler</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    @if (!string.IsNullOrEmpty(Model.Telefon))
+                    {
+                        <dt class="col-5">Telefon</dt>
+                        <dd class="col-7">@Model.Telefon</dd>
+                    }
+                    <dt class="col-5">Uzmanlıklar</dt>
+                    <dd class="col-7">
+                        @if (Model.Uzmanliklar.Any())
+                        {
+                            @foreach (var u in Model.Uzmanliklar)
+                            {
+                                <span class="badge bg-info text-dark me-1">@u.Ad</span>
+                            }
+                        }
+                        else { <span class="text-muted">—</span> }
+                    </dd>
+                    <dt class="col-5">Hizmetler</dt>
+                    <dd class="col-7">
+                        @if (Model.Hizmetler.Any())
+                        {
+                            @foreach (var h in Model.Hizmetler)
+                            {
+                                <span class="badge bg-secondary me-1">@h.Ad</span>
+                            }
+                        }
+                        else { <span class="text-muted">—</span> }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+                <span>Çalışma Saatleri</span>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.MusaitlikSaatleri.Any())
+                {
+                    <p class="text-muted m-3">Müsaitlik saati tanımlanmamış.</p>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th>
+                            @if (User.IsInRole("Admin")) { <th></th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.MusaitlikSaatleri.OrderBy(s => s.Gun))
+                            {
+                                <tr>
+                                    <td>@(gunler.TryGetValue(s.Gun, out var gAd) ? gAd : s.Gun.ToString())</td>
+                                    <td>@s.Baslangic.ToString("HH:mm")</td>
+                                    <td>@s.Bitis.ToString("HH:mm")</td>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <td>
+                                            <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="musaitlikId" value="@s.Id" />
+                                                <input type="hidden" name="veterinerId" value="@Model.Id" />
+                                                <button type="submit" class="btn btn-xs btn-outline-danger btn-sm"
+                                                        onclick="return confirm('Bu saat dilimi silinsin mi?')">Sil</button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="card-footer">
+                    <form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                        <div class="col-md-4">
+                            <label class="form-label small">Gün</label>
+                            <select name="gun" class="form-select form-select-sm">
+                                <option value="1">Pazartesi</option>
+                                <option value="2">Salı</option>
+                                <option value="3">Çarşamba</option>
+                                <option value="4">Perşembe</option>
+                                <option value="5">Cuma</option>
+                                <option value="6">Cumartesi</option>
+                                <option value="0">Pazar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Başlangıç</label>
+                            <input type="time" name="baslangic" class="form-control form-control-sm" value="09:00" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Bitiş</label>
+                            <input type="time" name="bitis" class="form-control form-control-sm" value="17:00" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success btn-sm w-100">+ Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

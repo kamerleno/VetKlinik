@@ -1,0 +1,83 @@
+@model IEnumerable<VetKlinik.Models.Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    ViewData["PageBg"] = "/uploads/arkaplan/arkaplan6.jpg";
+
+    string HizmetIkon(string ad)
+    {
+        var a = ad.ToLower();
+        if (a.Contains("aşı") || a.Contains("asi"))            return "bi-syringe";
+        if (a.Contains("diş") || a.Contains("dis"))            return "bi-moisture";
+        if (a.Contains("cerrahi") || a.Contains("operasyon"))  return "bi-scissors";
+        if (a.Contains("kısırlaştırma"))                       return "bi-gender-neuter";
+        if (a.Contains("röntgen") || a.Contains("x-ray"))      return "bi-radioactive";
+        if (a.Contains("ultrason"))                            return "bi-broadcast";
+        if (a.Contains("kan") || a.Contains("tahlil"))         return "bi-droplet-half";
+        return "bi-heart-pulse";
+    }
+
+    string[] gradients = [
+        "linear-gradient(135deg,#2a9d8f,#264653)",
+        "linear-gradient(135deg,#e76f51,#c05328)",
+        "linear-gradient(135deg,#4f86c6,#2a4d8f)",
+        "linear-gradient(135deg,#8e44ad,#5b2c6f)",
+        "linear-gradient(135deg,#27ae60,#1a6b3d)",
+        "linear-gradient(135deg,#d4a017,#8b6914)",
+    ];
+    int idx = 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Hizmetlerimiz</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Hizmet</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz hizmet eklenmemiştir.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var h in Model)
+        {
+            var grad = gradients[idx % gradients.Length];
+            idx++;
+            <div class="col-md-4 col-sm-6">
+                <div class="hayvan-kart shadow-lg" style="background:@grad;min-height:230px;">
+                    <div class="hayvan-kart-gradient" style="min-height:230px;justify-content:space-between;padding:1.25rem;">
+                        <div class="text-center">
+                            <i class="bi @HizmetIkon(h.Ad)" style="font-size:3rem;color:rgba(255,255,255,0.9);"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-white fw-bold mb-1" style="font-size:1.2rem;text-shadow:0 1px 4px rgba(0,0,0,.5);">@h.Ad</h5>
+                            @if (!string.IsNullOrEmpty(h.Aciklama))
+                            {
+                                <p class="text-white-50 small mb-2">@h.Aciklama</p>
+                            }
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge bg-white bg-opacity-25 text-white">
+                                    <i class="bi bi-clock me-1"></i>@h.SureDakika dk
+                                </span>
+                                <span class="badge bg-white bg-opacity-25 text-white">
+                                    <i class="bi bi-tag me-1"></i>@h.Ucret.ToString("N0") ₺
+                                </span>
+                            </div>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="d-flex gap-2 mt-2">
+                                    <a asp-action="Edit"   asp-route-id="@h.Id" class="btn btn-sm btn-outline-light">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-id="@h.Id"
+                                       class="btn btn-sm" style="color:#ff6b6b;border-color:#ff6b6b;">Sil</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

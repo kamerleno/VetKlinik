@@ -1,0 +1,147 @@
+@{
+    ViewData["Title"] = "Randevu Al";
+    ViewData["PageBg"] = "/uploads/arkaplan/arkaplan3.jpg";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Randevu Al</h2>
+
+        <div class="alert alert-info">
+            Veteriner randevunuzu oluşturduktan sonra onay için bekleyecektir.
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                @foreach (var hata in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>@hata.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form id="randevuForm" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label for="evcilHayvanId" class="form-label">Evcil Hayvan</label>
+                <select name="evcilHayvanId" id="evcilHayvanId"
+                        asp-items="ViewBag.EvcilHayvanId" class="form-select">
+                    <option value="">-- Hayvan Seçin --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="hizmetId" class="form-label">Hizmet</label>
+                <select name="hizmetId" id="hizmetId"
+                        asp-items="ViewBag.HizmetId" class="form-select">
+                    <option value="">-- Hizmet Seçin --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="tarihSecici" class="form-label">Tarih</label>
+                <input type="date" id="tarihSecici" class="form-control"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="mb-3 d-none" id="saatlerBolumu">
+                <label class="form-label fw-semibold">Uygun Saatler</label>
+                <div id="saatlerYukleniyor" class="text-muted small d-none">
+                    Yükleniyor...
+                </div>
+                <div id="saatlerListesi" class="d-flex flex-wrap gap-2 mt-2"></div>
+                <div id="saatlerBos" class="text-warning small d-none">
+                    Seçilen tarihte uygun saat bulunamadı.
+                </div>
+            </div>
+
+            <input type="hidden" name="veterinerId" id="seciliVeterinerId" value="0" />
+            <input type="hidden" name="baslangic"   id="seciliBaslangic"   value="" />
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary" id="btnOlustur" disabled>
+                    Randevu Oluştur
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const hizmetSel  = document.getElementById('hizmetId');
+    const tarihInput = document.getElementById('tarihSecici');
+    const saatlerBol = document.getElementById('saatlerBolumu');
+    const saatListe  = document.getElementById('saatlerListesi');
+    const yukLen     = document.getElementById('saatlerYukleniyor');
+    const bos        = document.getElementById('saatlerBos');
+    const vetHidden  = document.getElementById('seciliVeterinerId');
+    const basHidden  = document.getElementById('seciliBaslangic');
+    const btnOlustur = document.getElementById('btnOlustur');
+
+    function slotSifirla() {
+        saatListe.innerHTML = '';
+        vetHidden.value = '0';
+        basHidden.value = '';
+        btnOlustur.disabled = true;
+        bos.classList.add('d-none');
+    }
+
+    async function uygunSaatleriYukle() {
+        const hizmetId = hizmetSel.value;
+        const tarih    = tarihInput.value;
+
+        if (!hizmetId || !tarih) return;
+
+        slotSifirla();
+        saatlerBol.classList.remove('d-none');
+        yukLen.classList.remove('d-none');
+
+        try {
+            const url = `/Randevu/UygunSaatlerGetirJson?hizmetId=${hizmetId}&tarih=${tarih}`;
+            const yanit = await fetch(url);
+            const saatler = await yanit.json();
+
+            yukLen.classList.add('d-none');
+            saatListe.innerHTML = '';
+
+            if (!saatler || saatler.length === 0) {
+                bos.classList.remove('d-none');
+                return;
+            }
+
+            saatler.forEach(slot => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn btn-outline-primary btn-sm';
+                btn.dataset.vetId = slot.veterinerId;
+                btn.dataset.bas   = slot.baslangicZamani;
+                btn.innerHTML =
+                    `<strong>${slot.saat}</strong><br>`+
+                    `<small class="text-muted">${slot.veterinerAd}</small>`;
+
+                btn.addEventListener('click', () => {
+                    saatListe.querySelectorAll('.btn').forEach(b =>
+                        b.classList.replace('btn-primary', 'btn-outline-primary'));
+
+                    btn.classList.replace('btn-outline-primary', 'btn-primary');
+                    vetHidden.value  = slot.veterinerId;
+                    basHidden.value  = slot.baslangicZamani;
+                    btnOlustur.disabled = false;
+                });
+
+                saatListe.appendChild(btn);
+            });
+        } catch (e) {
+            yukLen.classList.add('d-none');
+            bos.classList.remove('d-none');
+        }
+    }
+
+    hizmetSel.addEventListener('change', () => { slotSifirla(); uygunSaatleriYukle(); });
+    tarihInput.addEventListener('change', () => { slotSifirla(); uygunSaatleriYukle(); });
+</script>
+}

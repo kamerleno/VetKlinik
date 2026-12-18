@@ -1,0 +1,33 @@
+@model VetKlinik.Models.Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4 text-danger">Hizmet Kaydını Sil</h2>
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Hata"]</div>
+        }
+
+        <div class="card border-danger mb-3">
+            <div class="card-body">
+                <p>Şu hizmet <strong>kalıcı olarak silinecektir:</strong></p>
+                <dl class="row mb-0">
+                    <dt class="col-4">Hizmet Adı</dt> <dd class="col-8">@Model.Ad</dd>
+                    <dt class="col-4">Süre</dt>        <dd class="col-8">@Model.SureDakika dk</dd>
+                    <dt class="col-4">Ücret</dt>       <dd class="col-8">@Model.Ucret.ToString("N2") ₺</dd>
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

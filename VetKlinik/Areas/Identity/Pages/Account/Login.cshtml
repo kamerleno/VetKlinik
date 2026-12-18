@@ -1,0 +1,56 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    ViewData["PageBg"] = "/uploads/arkaplan/arkaplan3.jpg";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-4">Giriş Yap</h2>
+
+        <form id="loginForm" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username"
+                       placeholder="ornek@email.com" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" type="password"
+                       autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
+        </form>
+
+        <div class="mt-3 text-center">
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">
+                Hesabınız yok mu? Kayıt olun
+            </a>
+        </div>
+
+        @if (ViewContext.HttpContext.RequestServices.GetService<IWebHostEnvironment>()?.IsDevelopment() == true)
+        {
+            <div class="alert alert-info mt-4 small">
+                <strong>Test Hesapları:</strong><br />
+                Admin: <code>B221210000@sakarya.edu.tr</code> / <code>sau</code><br />
+                Veteriner: <code>drmehmet.yilmaz@sakarya.edu.tr</code> / <code>sau</code>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -15,7 +15,8 @@ namespace VetKlinik.Data
         public DbSet<MusaitlikSaati> MusaitlikSaatleri { get; set; }
         public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
         public DbSet<AsiKaydi> AsiKayitlari { get; set; }
-        public DbSet<Randevu> Randevular { get; set; }
+        public DbSet<Randevu>   Randevular  { get; set; }
+        public DbSet<ApiToken>  ApiTokenlar { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

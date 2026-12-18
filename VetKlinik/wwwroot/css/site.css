@@ -31,17 +31,17 @@ body {
 }
 /* ===== 1) TEMA RENKLERİ (tek yerden yönetim) ===== */
 :root {
-    --vet-ana: #2a9d8f; /* turkuaz */
-    --vet-koyu: #264653; /* lacivert-yeşil */
-    --vet-vurgu: #f4a261; /* şeftali */
-    --vet-arka: #fdfaf6; /* krem */
+    --vet-ana: #cc92cf; /* turkuaz */
+    --vet-koyu: #4f0f18; /* lacivert-yeşil */
+    --vet-vurgu: #ebd340; /* şeftali */
+    --vet-arka: #4a6d9c; /* krem */
 }
 
 /* ===== 2) GENEL SAYFA ===== */
 body {
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Nunito','Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    background: url('../uploads/arkaplan/sayfa-arka.png') center / cover fixed;
     background-color: var(--vet-arka);
-    background-image: url('../images/pati-desen.svg'); /* css klasöründen bir üst klasöre çık, images'a gir */
 }
 
 /* ===== 3) MENÜ ===== */
@@ -52,7 +52,7 @@ body {
 /* ===== 4) VURGU BUTONU ===== */
 .btn-vurgu {
     background-color: var(--vet-vurgu);
-    color: white;
+    color:crimson;
     border-radius: 50px; /* hap şeklinde buton */
     font-weight: 700;
 }
@@ -71,6 +71,7 @@ body {
 /* ===== 6) HAREKETLİ KARTLAR ===== */
 .vet-kart {
     border: none;
+    color: goldenrod;
     border-radius: 20px;
     transition: transform 0.3s, box-shadow 0.3s; /* değişim 0.3 saniyede yumuşakça olsun */
 }
@@ -84,3 +85,115 @@ body {
         font-size: 2.5rem;
         color: var(--vet-ana);
     }
+
+/* ===== 7) FOOTER ===== */
+.vet-footer {
+    background: linear-gradient(90deg, var(--vet-koyu), var(--vet-ana));
+    color: rgba(255,255,255,0.85);
+}
+
+.vet-footer a {
+    color: rgba(255,255,255,0.65) !important;
+    text-decoration: none;
+}
+
+.vet-footer a:hover {
+    color: white !important;
+}
+
+/* ===== 8) AKTİF NAV LİNKİ ===== */
+.vet-navbar .nav-link.active {
+    color: white !important;
+    font-weight: 700;
+    border-bottom: 2px solid var(--vet-vurgu);
+}
+
+.vet-navbar .nav-link {
+    color: rgba(255,255,255,0.80);
+    transition: color 0.2s;
+}
+
+.vet-navbar .nav-link:hover {
+    color: white;
+}
+
+/* ===== 9) DURUM ROZETLERİ (Bootstrap'ı geçersiz kılmaz, katkı sağlar) ===== */
+/* bg-warning text-dark → Bekliyor */
+/* bg-success → Onaylandı */
+/* bg-danger → Reddedildi */
+/* bg-primary → Tamamlandı */
+/* bg-secondary → İptal Edildi */
+
+/* ===== 10) FOTOĞRAF YÜKLEME ALANI ===== */
+.foto-cerceve {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--vet-ana);
+    box-shadow: 0 4px 12px rgba(42,157,143,0.3);
+}
+
+/* ===== 11) TABLO DÜZELTME ===== */
+.table th {
+    white-space: nowrap;
+}
+
+/* ===== 12) KARTLARDAKİ GEÇIŞ ===== */
+.card {
+    border-radius: 12px;
+}
+/* ===== 13) HAYVAN KARTI (fotoğraf arka plan + gradient overlay) ===== */
+.hayvan-kart {
+    min-height: 290px;
+    border-radius: 16px !important;
+    overflow: hidden;
+    background-color: var(--vet-koyu);
+    background-size: cover !important;
+    background-position: center !important;
+    border: none !important;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.hayvan-kart:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(0,0,0,0.3) !important;
+}
+
+/* Fotoğrafın üstünde alttan yükselen koyu gradient — yazılar okunsun */
+.hayvan-kart-gradient {
+    min-height: 290px;
+    background: linear-gradient(
+        to top,
+        rgba(10, 15, 30, 0.92) 0%,
+        rgba(10, 15, 30, 0.45) 55%,
+        transparent 100%
+    );
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem;
+}
+
+/* ===== 14) KART STİLLERİ (genel iyileştirme) ===== */
+.card {
+    border-radius: 14px !important;
+}
+
+/* Hizmet kartı */
+.vet-kart {
+    border: none !important;
+    border-top: 4px solid var(--vet-ana) !important;
+    background: rgba(255,255,255,0.92);
+}
+
+.vet-kart h5 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--vet-koyu);
+}
+
+.vet-kart .bi {
+    font-size: 2.8rem;
+    color: var(--vet-ana);
+}

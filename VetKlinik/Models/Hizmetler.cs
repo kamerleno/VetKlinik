@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetKlinik.Models
 {
-    public class Hizmetler
+    public class Hizmet
     {
         public int Id { get; set; }
         [Required(ErrorMessage = "Hizmet adı zorunludur.")]
